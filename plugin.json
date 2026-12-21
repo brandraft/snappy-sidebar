@@ -1,0 +1,28 @@
+{
+  "manifest": 3,
+  "id": "snappy-sidebar",
+  "name": "Snappy Sidebar",
+  "version": "1.0.0",
+  "description": "Replaces the sidebar list with an instant mouse-down sidebar while keeping native header, address bar and footer, plus 2x faster chrome springs.",
+  "capabilities": {
+    "tabs": true,
+    "chrome": true,
+    "uiOverrides": true
+  },
+  "contributes": {
+    "slots": [
+      {
+        "slot": "sidebar.layout",
+        "mode": "replace",
+        "view": "src/sidebar.tsx"
+      }
+    ],
+    "themes": [
+      {
+        "id": "snappy-motion",
+        "name": "Snappy Motion",
+        "motion": { "durationScale": 0, "responseScale": 0.5, "dampingScale": 1.0 }
+      }
+    ]
+  }
+}
