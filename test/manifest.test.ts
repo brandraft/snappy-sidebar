@@ -23,10 +23,10 @@ const MOTION_RANGES: Record<string, [number, number]> = {
   dampingScale: [0.75, 1.5],
 };
 const OVERRIDE_KEYS = ["mode", "tokens", "glass", "backdrop", "type", "metrics", "layout", "icons", "motion", "spacingScale"];
-const WIDGETS = ["Icon", "NativeSlot", "PinnedTile", "ScrollView", "TabGroup", "TabRow", "TextInput"];
+const WIDGETS = ["Icon", "TabGroup", "TabRow", "TextInput"];
 const ICONS = ["Plus", "Search", "XMark", "XMarkCircleFill"];
 
-test("plugin.json is a valid manifest 3 sidebar.layout replacement", () => {
+test("plugin.json is a valid manifest 3 sidebar.tabs replacement", () => {
   assert.equal(manifest.manifest, 3);
   assert.match(manifest.id, /^[a-z0-9]+(-[a-z0-9]+)*$/);
   assert.equal(manifest.id, basename(root), "the id must equal the folder name");
@@ -40,7 +40,7 @@ test("plugin.json is a valid manifest 3 sidebar.layout replacement", () => {
   }
   const caps = manifest.capabilities;
   const slots = manifest.contributes.slots;
-  assert.deepEqual(slots, [{ slot: "sidebar.layout", mode: "replace", view: "src/sidebar.tsx" }]);
+  assert.deepEqual(slots, [{ slot: "sidebar.tabs", mode: "replace", view: "src/sidebar.tsx" }]);
   assert.ok(existsSync(join(root, slots[0].view)));
   assert.equal(caps.chrome, true, "slots need chrome");
   assert.equal(caps.uiOverrides, true, "replace slots and themes need uiOverrides");
@@ -120,11 +120,8 @@ test("every class in the view is a style token ardia-shell compiles", () => {
   assert.ok(!/\bclass="/.test(view), "inline class strings would skip this check");
 });
 
-test("the view preserves native header, field and footer, strips double TextInput border, and overlays close cleanly", () => {
-  assert.ok(view.includes('<NativeSlot name="sidebar.header"'), "preserves macOS traffic lights and window controls");
-  assert.ok(/nativeHeader:\s*"[^"]*min-h-\[46px\]/.test(view), "locks 46px header floor so ShellView-only redraws never flicker vertically");
-  assert.ok(view.includes('<NativeSlot name="sidebar.field"'), "preserves Arc address bar");
-  assert.ok(view.includes('<NativeSlot name="sidebar.footer"'), "preserves profile switcher footer");
+test("the view avoids NativeSlot portals, strips double TextInput border, and overlays close cleanly", () => {
+  assert.ok(!view.includes("NativeSlot"), "sidebar.tabs leaves header, address bar, pinned tiles and footer native outside ShellView");
   assert.ok(view.includes("border-0"), "strips TextInputWidget default border inside CLASSES.field");
   assert.ok(view.includes("absolute right-1 inset-y-0"), "overlays close button without shrinking TabRow pill");
   assert.ok(!/active:opacity-80/.test(view), "no redundant opacity dim over native TabControl press wash");
@@ -165,7 +162,7 @@ test("copied rules still match the Ardia source", { skip: !ardia && "no Ardia ch
   const icons = read("crates/ardia-ui/src/primitives/icons.rs");
   for (const name of ICONS) assert.match(icons, new RegExp(`\\b${name} =>`), name);
   const slots = read("crates/ardia-ui/src/chrome_slots.rs");
-  assert.ok(slots.includes('"sidebar.layout"'));
+  assert.ok(slots.includes('"sidebar.tabs"'));
   const tabs = read("crates/ardia-app/src/plugins/v3/host/browser.rs");
   for (const fn of ['"active"', '"list"', '"activate"', '"close"', '"open"', '"layout"']) assert.ok(tabs.includes(fn), fn);
   for (const event of ['"activeChanged"', '"opened"', '"updated"', '"closed"']) assert.ok(tabs.includes(`.event(${event}`), event);
@@ -173,7 +170,6 @@ test("copied rules still match the Ardia source", { skip: !ardia && "no Ardia ch
 
 test("slot, close clearance and dynamic spacer dimensions match the Rust runtime", async () => {
   const { STRIDE, spacer, groupIndent } = await import("../src/viewport.ts");
-  assert.ok(view.includes('nativeFixed: "relative flex flex-col w-full h-auto shrink-0"'));
   assert.ok(view.includes('rowFaceClosable: "h-[34px] pr-7"'));
   assert.ok(view.includes("CLASSES.rowFaceClosable : CLASSES.rowFace"));
   assert.ok(view.includes(`h-[${STRIDE}px] pb-[3px]`));

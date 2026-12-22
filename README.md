@@ -6,7 +6,7 @@ A Manifest 3 plugin for [Ardia](https://github.com/ardia-browser/ardia) that mak
 
 - Instant mouse-down tab switching with zero active-pill glide delay
 - Faster sidebar open/close motion via a built-in motion theme (`durationScale: 0`, `responseScale: 0.5`)
-- Windowed virtualization for large tab counts (only renders rows near the viewport)
+- Replaces only `sidebar.tabs` so Ardia's native header, Arc address bar, pinned tiles, scroll container, and footer stay completely untouched
 - Built-in filter bar above the tab list
 - Zero external dependencies and minimal permissions (`tabs`, `chrome`, `uiOverrides`)
 

@@ -2,7 +2,7 @@
   "manifest": 3,
   "id": "snappy-sidebar",
   "name": "Snappy Sidebar",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Replaces the sidebar list with an instant mouse-down sidebar while keeping native header, address bar and footer, plus 2x faster chrome springs.",
   "capabilities": {
     "tabs": true,
@@ -12,7 +12,7 @@
   "contributes": {
     "slots": [
       {
-        "slot": "sidebar.layout",
+        "slot": "sidebar.tabs",
         "mode": "replace",
         "view": "src/sidebar.tsx"
       }
